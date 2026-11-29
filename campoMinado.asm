@@ -1,3 +1,8 @@
+; Na secao data é onde ficam as constantes e mensagens iniciais do programa
+; ex:
+; msg_header inicializa e grava na memoria o conteudo
+; len_header serve para determinar o numero de bytes da msg
+
 section .data
     msg_header   db 10, "  0 1 2 3 4 5", 10
     len_header   equ $ - msg_header
@@ -17,33 +22,40 @@ section .data
     msg_win      db 10, "PARABENS! Voce ganhou!", 10
     len_win      equ $ - msg_win
 
-    safe_left    dq 30              ; 36 casas - 6 bombas = 30 seguras
+		; condicao de vitoria | 36 casas - 6 bombas = 30 seguras
+    safe_left    dq 30
 
+; espaços na memória que serão preenchidos apenas durante a execução do programa
 section .bss
     board_mines  resb 36            ; 0 = vazio, 1 = bomba
     board_view   resb 36            ; '.' = fechado, '0'..'8' = aberto, '*' = bomba
     input_buf    resb 16            ; buffer de leitura do teclado
     char_buf     resb 1             ; buffer de 1 byte para imprimir caracteres
 
+; é a seção do código onde ficam as instruções executáveis do programa,ou seja, os comandos que o processador vai de fato rodar
+; global_start marca o ponto de entrada onde o sistema operacional começa a executar o programa
 section .text
     global _start
 
+
 _start:
     ; 1. Inicializa o tabuleiro visivel com '.'
+    ; escreva 36 '.'
     mov rcx, 36
     mov rdi, board_view
     mov al, '.'
     rep stosb
 
     ; 2. Posiciona 6 bombas aleatorias usando rdtsc + gerador congruente linear
-    rdtsc                           ; pega contador de ciclos da CPU em eax
-    mov r8, rax                     ; r8 = semente
-    xor rbx, rbx                    ; rbx = contador de bombas colocadas
+    rdtsc                           ; variavel do numero de ciclos que o processador rodou desde que o programa comecou
+    mov r8, rax                     ; salvando o rax no registrador r8
+    xor rbx, rbx                    ; zera o registrador
 
 .place_mines:
     cmp rbx, 6
     je .game_loop
 
+		; gera numero aleatorio
     imul r8, r8, 1103515245
     add r8, 12345
     mov rax, r8
@@ -65,11 +77,11 @@ _start:
 .game_loop:
     call print_board
 
-    ; Verifica condicao de vitoria
+    ; se nao tiver espacos sem bomba sobrando, ganhou
     cmp qword [safe_left], 0
     je .win
 
-    ; Pede jogada
+    ; printa o pedido de jogada
     mov rsi, msg_prompt
     mov rdx, len_prompt
     call print_str
