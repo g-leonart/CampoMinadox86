@@ -162,12 +162,12 @@ _start:
 
 ; ---------------------------------------------------------
 ; Sub-rotina: count_adjacent
-; Entrada: r12 (linha), r13 (coluna)
-; Saida:   al (quantidade de bombas vizinhas)
 ; ---------------------------------------------------------
 count_adjacent:
     xor r14, r14                    ; contador de bombas = 0
     mov r8, -1                      ; dr = -1
+    
+; percorre as linhas adjacentes
 .loop_dr:
     cmp r8, 1
     jg .done_count
@@ -179,6 +179,8 @@ count_adjacent:
     jg .next_dr
 
     mov r9, -1                      ; dc = -1
+    
+ ; percorre as colunas adjacentes   
 .loop_dc:
     cmp r9, 1
     jg .next_dr
@@ -190,6 +192,7 @@ count_adjacent:
     jg .next_dc
 
     ; indice vizinho = r10 * 6 + r11
+    ; conta se tem bomba no lugar i,j
     mov rax, r10
     imul rax, rax, 6
     add rax, r11
@@ -197,6 +200,7 @@ count_adjacent:
     jne .next_dc
     inc r14
 
+; proxima coluna / proxima linha
 .next_dc:
     inc r9
     jmp .loop_dc
@@ -204,33 +208,37 @@ count_adjacent:
     inc r8
     jmp .loop_dr
 
+; retorna o num de bombas
 .done_count:
     mov rax, r14
     ret
 
 ; ---------------------------------------------------------
 ; Sub-rotina: parse_input
-; Procura dois digitos de '0' a '5' em input_buf
-; Saida: rax = 1 (sucesso) ou 0 (erro), r12 = linha, r13 = coluna
 ; ---------------------------------------------------------
+
 parse_input:
-    xor rcx, rcx                    ; indice no buffer
+
+; zera rcx, linhas e colunas
+    xor rcx, rcx                   
     mov r12, -1
     mov r13, -1
+    
+; responsavel por vasculhar o que o usuario digitou no teclado
 .scan:
     cmp rcx, 16
     je .check_done
-    movzx rax, byte [input_buf + rcx]
-    cmp al, 10                      ; fim da linha ('\n')
+    movzx rax, byte [input_buf + rcx]    ; pega o byte atual e ve se eh 10 (enter)
+    cmp al, 10                           ; fim da linha ('\n')
     je .check_done
-    cmp al, '0'
-    jl .next_char
+    cmp al, '0'                          ; se o caractere for menor que '0' ou maior que '5'
+    jl .next_char                        ; ele ignora esse caractere e pula
     cmp al, '5'
     jg .next_char
 
-    sub al, '0'
+    sub al, '0'                           ; converte o caractere ASCII para numero real
     cmp r12, -1
-    jne .set_col
+    jne .set_col                          
     mov r12, rax
     jmp .next_char
 .set_col:
@@ -241,12 +249,11 @@ parse_input:
     inc rcx
     jmp .scan
 .check_done:
-    xor rax, rax                    ; erro: nao encontrou dois digitos validos
+    xor rax, rax                           ; erro: nao encontrou dois digitos validos
     ret
 
 ; ---------------------------------------------------------
 ; Sub-rotina: print_board
-; Imprime o tabuleiro 6x6 formatado
 ; ---------------------------------------------------------
 print_board:
     mov rsi, msg_header
@@ -254,11 +261,12 @@ print_board:
     call print_str
 
     xor r12, r12                    ; linha = 0
+    
+    ; printa o label das linhas
 .row_loop:
     cmp r12, 6
     je .end_board
 
-    ; Imprime numero da linha + espaco
     mov al, r12b
     add al, '0'
     call print_char
@@ -266,6 +274,8 @@ print_board:
     call print_char
 
     xor r13, r13                    ; coluna = 0
+    
+    ; printa o label das colunas
 .col_loop:
     cmp r13, 6
     je .end_row
