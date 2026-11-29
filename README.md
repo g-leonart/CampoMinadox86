@@ -3,6 +3,10 @@
 Jogo **Campo Minado** em **Assembly x86-64** NASM para Linux\
 Desenvolvido para a disciplina de **Arquitetura de Computadores** da UTFPR.
 
+Alunos:
+Ayumi Duarte Fukita
+Gabriel Luan Leonart
+
 ## Compilação
 
 ```
